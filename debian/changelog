@@ -1,3 +1,13 @@
+ninja-build (1.13.2-2) noble; urgency=medium
+
+  * Set -DBUILD_TESTING=OFF explicitly: CMakeLists.txt links the
+    ninja_test target against GTest::gtest unconditionally at configure
+    time, so removing libgtest-dev from Build-Depends broke cmake
+    configure entirely (not just test execution) once DEB_BUILD_OPTIONS
+    doesn't already contain nocheck (which Launchpad builds never set).
+
+ -- Matze <matze@localhost>  Sun, 23 Aug 2026 12:50:45 +0200
+
 ninja-build (1.13.2-1) unstable; urgency=medium
 
   * New upstream release.

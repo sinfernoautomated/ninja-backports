@@ -13,8 +13,13 @@ export CXX = g++-$(NEWEST_GCC)
 
 override_dh_auto_configure:
 	# upstream enables LTO only for the "Release" build type but Debian
-	# uses the custom "None" type, so enable LTO here for all types
-	dh_auto_configure -- -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DNINJA_PYTHON=python3 -DCMAKE_C_COMPILER=$(CC) -DCMAKE_CXX_COMPILER=$(CXX)
+	# uses the custom "None" type, so enable LTO here for all types.
+	# -DBUILD_TESTING=OFF is set explicitly (not just via dh_auto_test being a
+	# no-op below) because CMakeLists.txt links the ninja_test target against
+	# GTest::gtest unconditionally at *configure* time -- without this flag,
+	# cmake fails to generate build files at all once libgtest-dev isn't a
+	# build-dependency, regardless of whether the test binary ever actually runs.
+	dh_auto_configure -- -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DNINJA_PYTHON=python3 -DCMAKE_C_COMPILER=$(CC) -DCMAKE_CXX_COMPILER=$(CXX) -DBUILD_TESTING=OFF
 
 ifeq (,$(filter nodoc,$(DEB_BUILD_PROFILES)))
 execute_after_dh_auto_build:
