@@ -1,0 +1,4 @@
+build/ninja usr/bin
+misc/bash-completion usr/share/bash-completion/completions/
+misc/ninja.vim usr/share/vim/addons/syntax
+misc/zsh-completion usr/share/zsh/vendor-completions/
