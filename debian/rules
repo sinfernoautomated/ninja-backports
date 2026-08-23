@@ -1,12 +1,20 @@
 #!/usr/bin/make -f
 
+# Use the newest GCC available on this series (Noble ships gcc-14, Jammy
+# only goes up to gcc-12 -- see debian/control's Build-Depends alternatives).
+# Picked at build time rather than hardcoded so the same debian/rules works
+# on every series the recipe targets.
+NEWEST_GCC := $(shell for v in 14 13 12; do command -v gcc-$$v >/dev/null 2>&1 && echo $$v && break; done)
+export CC = gcc-$(NEWEST_GCC)
+export CXX = g++-$(NEWEST_GCC)
+
 %:
 	dh $@ --builddirectory=build
 
 override_dh_auto_configure:
 	# upstream enables LTO only for the "Release" build type but Debian
 	# uses the custom "None" type, so enable LTO here for all types
-	dh_auto_configure -- -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DNINJA_PYTHON=python3
+	dh_auto_configure -- -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DNINJA_PYTHON=python3 -DCMAKE_C_COMPILER=$(CC) -DCMAKE_CXX_COMPILER=$(CXX)
 
 ifeq (,$(filter nodoc,$(DEB_BUILD_PROFILES)))
 execute_after_dh_auto_build:
